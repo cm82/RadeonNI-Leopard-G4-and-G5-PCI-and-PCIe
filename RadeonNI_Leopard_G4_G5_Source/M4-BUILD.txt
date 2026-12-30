@@ -1,0 +1,87 @@
+RadeonNI Leopard Build Kit 1.3 — Apple Silicon build host
+========================================================
+29 December 2026
+
+The native G5 artifact and matching source/build kit from v1.2 remain valid.
+The user has built legacy Darwin Xtools 0.7.0r1 and GCC 14.4 PPC32 on the M4.
+Xtools ranlib required a host page size correction:
+  cctools/misc/libtool.c:
+    host_pagesize = (uint64_t)getpagesize();
+instead of its hardcoded 0x2000. The resulting libgcc, libstdc++ and libatomic
+builds completed (release runtime flags -O2 -g0 avoid requiring dsymutil).
+No driver is installed in this process. Only stage build tools in a private
+home-directory prefix. Do not put the tools in /usr/local or /System.
+
+1. Stage the successfully built PPC32 compiler and target libraries locally.
+   These make install targets copy files to the existing configured private
+   prefix ~/RadeonNI-Build/toolchain-ppc32. No sudo.
+   cd ~/RadeonNI-Build/build-gcc-ppc32
+   set -o pipefail
+   make install-gcc install-target-libgcc install-target-libstdc++-v3 \
+     install-target-libatomic CFLAGS_FOR_TARGET="-O2 -g0" \
+     CXXFLAGS_FOR_TARGET="-O2 -g0" 2>&1 | tee toolchain-stage.log
+   ~/RadeonNI-Build/toolchain-ppc32/bin/powerpc-apple-darwin9-g++ -dumpmachine
+   Expected: powerpc-apple-darwin9
+
+2. Build dependencies on the M4 (only install missing development tools):
+   brew install python@3.12 ninja bison flex
+   "$(/opt/homebrew/bin/brew --prefix python@3.12)/bin/python3.12" \
+     -m venv ~/RadeonNI-Build/mesa-venv
+   ~/RadeonNI-Build/mesa-venv/bin/python -m pip install \
+     meson==1.8.2 mako pyyaml packaging numpy six
+   export PATH="$(brew --prefix bison)/bin:$(brew --prefix flex)/bin:$PATH"
+
+3. Extract this kit inside ~/RadeonNI-Build and build the PPC32 Mesa slice:
+   cd ~/RadeonNI-Build/RadeonNI-Leopard-BuildKit-v1.3
+   R="$HOME/RadeonNI-Build"
+   "$R/mesa-venv/bin/python" cross-build-m4.py --arch ppc32 \
+     --mesa "$R/mesa-26.2.4.tar.xz" --sdk "$R/SDK/MacOSX10.5.sdk" \
+     --toolchain "$R/toolchain-ppc32" --xtools "$R/build-xtools/bin" \
+     --work "$R/mesa-ppc32" --jobs 6
+
+   The runner checks the published Mesa SHA256 and all original fork source
+   hashes, verifies target compiler triples, creates a disposable patched
+   tree, overlays the same RadeonNI source as the original Linux recipe,
+   and tests a statically linked C++17/atomic PPC binary without running it.
+   It builds all four renderer modules using the upstream Meson options.
+   libatomic is copied into a static-only search directory. All four modules
+   must pass architecture, bounds, dependency and required-export checks.
+   If a command fails, inspect "$R/mesa-ppc32/build.log" (and the Meson log).
+   A rerun with the same --work resumes only a successfully prepared tree
+   with matching declared inputs. A failure during extraction/patching
+   requires a fresh --work directory. Do not skip failed checks.
+   No downloads, system writes, installs or target execution by the runner.
+   Toolchain and SDK must be operator-supplied, not distributed in this kit.
+
+4. PPC64: build a separate GCC targeting powerpc64-apple-darwin9 with the same
+   Xtools and SDK, a different build directory/prefix, --disable-multilib,
+   and the same release runtime flags as PPC32. Stage it in
+   ~/RadeonNI-Build/toolchain-ppc64. Then run the same command from step 3
+   with --arch ppc64, --toolchain "$R/toolchain-ppc64" and
+   --work "$R/mesa-ppc64". Do not assume the PPC64 compiler is available
+   until its build and target runtime libraries pass.
+
+5. Once BOTH builds succeed, generate the matched universal binaries:
+   "$R/mesa-venv/bin/python" source/scripts/package-leopard-gld.py \
+     "$R/universal" --ppc32 "$R/mesa-ppc32/slices" \
+     --ppc64 "$R/mesa-ppc64/slices"
+   cp SOURCE.sha256 "$R/universal/"
+   printf '%s\n' bce5f7fbebb934373b86c999a064d52fb5065878dc57f287f95346648ec832e9 \
+     > "$R/universal/mesa-archive.sha256"
+   mkdir -p "$R/mesa-licenses"
+   cp "$R/mesa-ppc32/mesa-26.2.4/docs/license.rst" "$R/mesa-licenses/"
+   cp -R "$R/mesa-ppc32/mesa-26.2.4/licenses" "$R/mesa-licenses/"
+
+   The four verified universal modules plus your existing native artifacts
+   and matching Turks firmware from the Tiger package can then be packaged
+   via package.py per README.txt. Use the extracted Tiger package directory
+   as --firmware (the three firmware files and license hashes match).
+   Do not use the Tiger GL driver or copy files into the system manually.
+
+Validation scope: the M4 runner is a source-derived alternative to the
+original Linux/Docker script. Tested here only for Python syntax,
+offline generation of machine files, preserved source manifest and existing
+offline kit tests. The actual M4 Mesa build has not yet run. The runner is
+not a guarantee that Meson, legacy SDK headers, static runtime libraries or
+any GPU runtime will be compatible; retain logs for troubleshooting.
+PPC32 code uses the original G5-targeted -mcpu=970, not G4 validation.

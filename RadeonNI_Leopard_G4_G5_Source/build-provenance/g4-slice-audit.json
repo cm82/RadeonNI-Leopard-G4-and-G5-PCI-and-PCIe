@@ -1,0 +1,58 @@
+{
+  "RadeonNIGLDriver": {
+    "sha256": "302f1866dc267aa4722bd17d1af6c5ce97cb2fc6f79e0570b2207643a0c5dddc",
+    "audit": {
+      "cpu": 18,
+      "subtype": 10,
+      "type": 8,
+      "dependencies": [
+        "/usr/lib/libz.1.dylib",
+        "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+        "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+        "/usr/lib/libSystem.B.dylib"
+      ]
+    }
+  },
+  "RadeonNIGLDriver1": {
+    "sha256": "7f44046552f09bfa3e5b87fea048f34c7faabbed6ad2a4ab106fc2d4193e9b20",
+    "audit": {
+      "cpu": 18,
+      "subtype": 10,
+      "type": 8,
+      "dependencies": [
+        "/usr/lib/libz.1.dylib",
+        "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+        "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+        "/usr/lib/libSystem.B.dylib"
+      ]
+    }
+  },
+  "RadeonNIGLDriver2": {
+    "sha256": "a5eec8d0d5f4de214370d8c42e18339b7719ff145dbcf14bbe2124bd3f60a191",
+    "audit": {
+      "cpu": 18,
+      "subtype": 10,
+      "type": 8,
+      "dependencies": [
+        "/usr/lib/libz.1.dylib",
+        "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+        "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+        "/usr/lib/libSystem.B.dylib"
+      ]
+    }
+  },
+  "RadeonNIGLDriver3": {
+    "sha256": "97137b7bd4d09665e23d84d10a7ffa6c39ac572bf1890f6359cc17a18a514dc2",
+    "audit": {
+      "cpu": 18,
+      "subtype": 10,
+      "type": 8,
+      "dependencies": [
+        "/usr/lib/libz.1.dylib",
+        "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+        "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+        "/usr/lib/libSystem.B.dylib"
+      ]
+    }
+  }
+}

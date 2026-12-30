@@ -1,0 +1,87 @@
+RadeonNI Leopard G4/G5 source and release builder
+=================================================
+This archive is the source/reproducibility kit, not the compiled driver.
+The actual successful binaries exist on the M4 build host. No driver binaries
+are fabricated or shipped in this builder. Use the assembler on the M4.
+
+Inputs in ~/RadeonNI-Build (defaults; see assemble-release.py --help):
+  RadeonNI-Leopard-Candidate.zip   original successful full candidate
+  mesa-g4/slices/                  four new PPC32 7400 renderers + audit.json
+  mesa-ppc64/slices/               four existing PPC64 renderers + audit.json
+  mesa-g4/{prepared.json,darwin9-cross.ini}
+  mesa-ppc64/{prepared.json,darwin9-cross.ini}
+  cross-build-g4.py, cross-build-m4.py (the actual local runners)
+  mesa-26.2.4.tar.xz               only required for --include-mesa
+
+Extract this source folder into ~/RadeonNI-Build, or anywhere else.
+From Terminal on the M4, cd into the extracted source folder and run:
+
+  "$HOME/RadeonNI-Build/mesa-venv/bin/python" assemble-release.py \
+      --build-root "$HOME/RadeonNI-Build" --include-mesa
+
+This writes all four outputs directly to ~/RadeonNI-Build:
+  RadeonNI_Leopard_G4_G5/
+  RadeonNI_Leopard_G4_G5.zip
+  RadeonNI_Leopard_G4_G5_Source/
+  RadeonNI_Leopard_G4_G5_Source.zip
+
+If the source folder is already in the build root, it is enriched with the
+actual runner copies and provenance (the original fork source tree is
+unchanged). New output paths cannot overwrite an existing release.
+To conserve M4 storage, use a mounted external output volume, e.g.:
+
+  "$HOME/RadeonNI-Build/mesa-venv/bin/python" assemble-release.py \
+      --build-root "$HOME/RadeonNI-Build" \
+      --output-dir "/Volumes/Constellation/PowerPC TeraScale 2 Driver Developer" \
+      --include-mesa
+
+--include-mesa includes the pinned, unmodified upstream Mesa source tarball
+in the separate source folder and source archive. Omit if storage is tight
+and obtain the verified exact source from https://archive.mesa3d.org/ later.
+Shipping with --include-mesa is preferred for fully offline source access.
+The original Mesa patches, license materials in the driver, upstream source
+license, and the pinned source hash are preserved. No Apple SDK, GCC
+toolchains, host SDK headers, VBIOS dumps or personal machine logs are
+bundled. They remain separately on your build host. Do not redistribute
+a proprietary SDK or a user-specific ROM.
+
+What is verified by the assembler:
+- Original candidate ZIP exact manifest, source identity, firmware hashes,
+  native kextlibs status and upstream relocation check.
+- All four new G4 slices, required context/video exports, architecture and
+  static/dynamic dependency policy; all four existing PPC64 slices.
+- Original G5 renderer bundles and their manifest.
+- Each G4/G5 universal module, with identical PPC64 bytes across both
+  profiles. G4 code is truly recompiled, not a patched CPU subtype header.
+- Release payload hashes, profile headers, and ZIP integrity.
+- Current local build runner copies, actual cross flags, source identity
+  and exact native Leopard ABI shim are included in build-provenance/.
+
+Source layout: source/ is the original hash-pinned fork; the native builder
+applies its documented compatible doUnmap shim when required. The exact
+compiled native variant is recorded in build-provenance/native-leopard.s
+and native-abi-variant.txt after assembly. The release installer scripts are
+in release-installer/; the original installer and packager remain intact in
+installer/ and package.py. The G4-specific cross-build-g4.py uses -mcpu=7400
+instead of -mcpu=970 for the 32-bit target; the 64-bit target stays -mcpu=970.
+The as-run script copies from the M4 are saved in the source output.
+For reproducible building use README.txt and M4-BUILD.txt, selecting
+cross-build-g4.py, --arch ppc32, a fresh --work mesa-g4, and activating
+the Python virtual environment before invoking Meson.
+
+No installation or live GPU load is performed by the source assembler.
+After assembly, transfer the compiled folder to the existing working MDD
+and run sh verify-installed.sh G4. Do not reinstall merely to verify.
+Then test proper rendering, not just System Profiler acceleration labels.
+The release installer is new and has not been exercised on the actual Mac.
+It retains OS/device/ROM/dependency gates, adds G4/G5 selection and backups,
+and preserves the experimentally successful BackingSurfaces setting.
+The installer allows 10.6-10.8.5 only with explicit experimental opt-in;
+this does not establish target kernel compatibility or acceleration.
+
+Offline tests:
+  python3 tools/test-release.py
+  python3 tools/test-kit.py
+  python3 source/tests/test_leopard_package.py
+Tests use synthetic Mach-O and temporary fake-volume fixtures; not real
+GPU hardware, actual Mac OS X binaries, or a live installer test.

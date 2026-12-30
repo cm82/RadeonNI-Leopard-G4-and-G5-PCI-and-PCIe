@@ -1,0 +1,76 @@
+--- source/g5/install.sh
++++ installer/install.sh
+@@ -2,7 +2,7 @@
+ # Install RadeonNI.kext on a PowerPC Mac running Mac OS X 10.4, so that it
+ # loads at boot like any other driver.
+ #
+-#   sudo ./install.sh [--accel] [--hwcursor] [--check | --try] [vbios.rom]
++#   sudo ./install.sh [--accel] [--hwcursor] [--check | --try] [--experimental-newer-os] [vbios.rom]
+ #
+ # Run it from the unpacked package directory, on the Mac itself. The driver
+ # reads the VBIOS from the card's own ROM. A VBIOS image of the card, given
+@@ -38,6 +38,7 @@
+ SLE=/System/Library/Extensions
+ KEXT=RadeonNI.kext
+ USERLAND="RadeonNIGLDriver.bundle RadeonNIGA.plugin"
++[ ! -f "$(dirname "$0")/LEOPARD-ACCEL" ] || USERLAND="RadeonNIGLDriver.bundle RadeonNIGLDriver1.bundle RadeonNIGLDriver2.bundle RadeonNIGLDriver3.bundle RadeonNIGA.plugin"
+ here=$(cd "$(dirname "$0")" && pwd)
+ 
+ fail() { echo "install.sh: $*" >&2; exit 1; }
+@@ -45,12 +46,14 @@
+ accel=0
+ hwcursor=0
+ mode=install
++experimental_newer=0
+ vbios=
+ [ ! -f "$here/vbios.rom" ] || vbios=$here/vbios.rom
+ for arg in "$@"; do
+     case "$arg" in
+     --accel) accel=1 ;;
+     --hwcursor) hwcursor=1 ;;
++    --experimental-newer-os) experimental_newer=1 ;;
+     --check) mode=check ;;
+     --try) mode=try ;;
+     -*) fail "unknown option $arg" ;;
+@@ -64,7 +67,7 @@
+ [ -d "$here/$KEXT" ] || fail "$KEXT not found next to this script"
+ 
+ case "$(sw_vers -productVersion)" in
+-10.4*) ;;
++10.4*) [ ! -f "$here/LEOPARD" ] || fail "this package is built for Leopard or experimental newer PowerPC OSes" ;;
+ 10.5*)
+     [ -f "$here/LEOPARD" ] ||
+         fail "this package is built for Mac OS X 10.4; this is $(sw_vers -productVersion). The 10.5 package has a file LEOPARD."
+@@ -80,7 +83,20 @@
+         echo "Mac OS X $(sw_vers -productVersion): framebuffer-only build."
+         echo "Start with: sudo sh ./install.sh --check   (writes nothing)"
+     fi ;;
+-*) fail "this kext is built for Mac OS X 10.4; this is $(sw_vers -productVersion)" ;;
++10.6*|10.7*|10.8*)
++    [ "$experimental_newer" = 1 ] || fail "10.6–10.8.5 PowerPC is experimental; requires --experimental-newer-os"
++    [ -f "$here/LEOPARD" ] || fail "requires the Leopard build"
++    version=$(sw_vers -productVersion)
++    perl -e 'exit(($ARGV[0] =~ /^10\.(6|7|8)(?:\.(\d+))?$/ && ($1 < 8 || !defined($2) || $2 <= 5)) ? 0 : 1)' "$version" ||
++        fail "unsupported version: $version (maximum 10.8.5)"
++    if [ "$accel" = 1 ]; then
++        [ -f "$here/LEOPARD-ACCEL" ] || fail "requires the accelerated Leopard package"
++        hwcursor=1
++    fi
++    echo "EXPERIMENTAL: Leopard binary on $version; no ABI or acceleration guarantee."
++    echo "Dependency validation remains mandatory; keep a bootable recovery volume."
++    ;;
++*) fail "unsupported Mac OS X version: $(sw_vers -productVersion)" ;;
+ esac
+ [ "$(uname -p)" = powerpc ] || fail "this kext is PowerPC only"
+ 
+@@ -102,8 +118,8 @@
+         [ -s "$here/$f" ] || fail "--accel needs the microcode file $f next to this script"
+     done
+     for b in $USERLAND; do
+-        [ -d "$here/$b" ] || [ -d "$SLE/$b" ] ||
+-            fail "--accel needs $b, which is neither in this package nor installed"
++        [ -d "$here/$b" ] ||
++            fail "--accel needs $b, which is not in this package"
+     done
+ fi
+ 

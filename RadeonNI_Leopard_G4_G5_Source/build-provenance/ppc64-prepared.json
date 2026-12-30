@@ -1,0 +1,8 @@
+{
+  "arch": "ppc64",
+  "mesa": "bce5f7fbebb934373b86c999a064d52fb5065878dc57f287f95346648ec832e9",
+  "source_manifest": "b949cccc8059ed2c0b11f1d0c9b18fe7792ae029a18bc7a7b4e9a971a13f6e96",
+  "gcc_sha": "d5edd77ed7dd3ae7bd9742580eccac327bb45c97109b866261b274361dabbc62",
+  "cxx_sha": "4922eb7eb3be1f6ea0dcb37cc8787fca914cb03c824c96cefe2ffedf5190d82f",
+  "atomic_sha": "47fee3717fa34ba102975901d86cbace2b14622d82d6d4c175f576a25e13c24a"
+}

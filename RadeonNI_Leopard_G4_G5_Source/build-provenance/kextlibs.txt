@@ -1,0 +1,7 @@
+com.apple.kpi.unsupported = 9.8.0
+com.apple.kpi.mach = 9.8.0
+com.apple.kpi.libkern = 9.8.0
+com.apple.kpi.iokit = 9.8.0
+com.apple.kpi.bsd = 9.8.0
+com.apple.iokit.IOPCIFamily = 2.6
+com.apple.iokit.IOGraphicsFamily = 1.7.3

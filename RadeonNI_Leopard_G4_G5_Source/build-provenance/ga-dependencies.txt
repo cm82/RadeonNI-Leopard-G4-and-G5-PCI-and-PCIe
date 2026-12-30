@@ -1,0 +1,5 @@
+/Users/marksokolovsky/Desktop/RadeonNI-Leopard-BuildKit-v1.1/native-collected.ilx7jQ/native-artifacts/RadeonNIGA.plugin/Contents/MacOS/RadeonNIGA:
+	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 368.33.0)
+	/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit (compatibility version 1.0.0, current version 275.0.0)
+	/usr/lib/libgcc_s.1.dylib (compatibility version 1.0.0, current version 1.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 88.3.10)

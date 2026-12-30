@@ -1,0 +1,105 @@
+RadeonNI_Leopard_G4_G5 — experimental community build
+=====================================================
+29 December 2026
+
+Read before installing. This is the Turks Radeon HD 7570/6670 family build
+(1002:675d, 6758, 6759, 675b, 675f). Not a generic Radeon driver.
+
+This set contains a common native Leopard PPC kernel driver and 2D plugin,
+and two renderer profiles, both containing PPC32 + PPC64:
+  G4: 7400-compatible 32-bit slice (for G4s, including the MDD's 7450)
+      alongside the existing 64-bit G5 slice.
+  G5: the original G5-specific 32-bit slice and the same 64-bit G5 slice.
+
+The installer uses the CPU subtype to select the profile automatically.
+Manual --cpu=g4 or --cpu=g5 overrides detection, not a confirmed incompatible
+instruction set. A G4 cannot run the G5 profile's 32-bit renderer.
+Unknown CPU subtypes require an explicit profile. G3 is not a tested target.
+
+Known evidence: The MDD G4 with the Dell OEM HD 7570, PEX8112 PCI-to-PCIe
+bridge, adequately externally powered riser, and native Leopard 10.5.9
+reached the desktop, then reported Quartz Extreme Supported and Core Image
+Hardware Accelerated after installing the G4-targeted renderer with
+BackingSurfaces enabled. These labels are NOT pixel-correctness or sustained
+rendering/load qualification. G5 profile is preserved from the original
+candidate, not a separate runtime-qualified result of this test. The exact
+power cut-off mechanism and universal compatibility are not established.
+No promise of acceleration or safe operation on every PCI bridge/card.
+
+Boot a recoverable test volume and keep another working display available.
+Do NOT connect a GPU to an inadequately rated slot/supply. Do not unplug or
+move GPU hardware while either power source is energized. This software
+doesn't change slot power limits, voltage, Open Firmware or the card ROM.
+
+Double-click Install.command for a guided preflight, CPU selection and
+explicit install confirmation. Or use Terminal, from this folder:
+
+  sudo sh ./install.sh --check --accel
+  sudo sh ./install.sh --accel
+
+For a particular profile:
+  sudo sh ./install.sh --check --accel --cpu=g4
+  sudo sh ./install.sh --accel --cpu=g4
+
+For an experimental PPC Snow Leopard/Lion/Mountain Lion build only:
+  sudo sh ./install.sh --check --accel --experimental-newer-os
+  sudo sh ./install.sh --accel --experimental-newer-os
+PowerPC OS 10.5.x and (explicitly opted in) 10.6.x through 10.8.5 are
+accepted. 10.8.6+, Tiger and Intel/ARM are rejected. The kernel dependencies
+must pass on the OS being tested; a modified OS version string is not ABI
+proof. Only Leopard is the build target. 10.6-10.8.5 are not runtime-qualified.
+On Leopard, kextload -t -n checks dependencies without loading; on newer OS
+versions kextutil -n -t is used when available.
+
+If Open Firmware cannot expose your card's ROM, supply your own matching
+VBIOS image as the last argument, e.g. /path/to/your-card.rom. A ROM image
+from a different card is not a substitute. The archive does not ship a
+personal VBIOS dump. No flashing.
+
+Without --accel, CLI installs only the framebuffer kernel driver. With
+--accel, the release reproduces the MDD's successful SurfaceGate=true,
+BackingSurfaces=true and AccelCaps=3 options. Use --no-backing-surfaces if
+you encounter compositor corruption, or reinstall without --accel to recover
+plain framebuffer mode. The upstream nocoreimage marker remains in place.
+No QE boot helper or system CoreGraphics modifications are supplied.
+--try is the upstream temporary kext-only trial; not a renderer test.
+
+--check verifies payload hashes, architecture headers, OS, ROM policy and
+kernel dependencies; does not install or load a driver. It cannot guarantee
+that rendering will work. Actual install prepares all replacement bundles,
+then copies the previous RadeonNI files to:
+  /Library/Application Support/RadeonNI-ReleaseBackups/backup.XXXXXX
+The exact backup directory is printed. Keep it. Back up the boot volume as
+well. Only RadeonNI-owned items are replaced. No global permissions changes.
+Restart manually. Extension-directory timestamp invalidation is used;
+do not force a giant mkext archive rebuild.
+
+Rollback: run Rollback.command or:
+  sudo sh ./rollback.sh "/Library/Application Support/RadeonNI-ReleaseBackups/backup.XXXXXX"
+The rollback tool restores the exact prior RadeonNI files (including the
+previous plist and embedded ROM, if present) or removes items absent before
+installation. It also accepts --volume "/Volumes/Leopard" when booted from
+an independent recovery volume; point to the backup on the correct volume.
+For complete removal rather than restore, run sudo sh uninstall.sh.
+Uninstall creates its own backup before removing RadeonNI files.
+Keep the package/script on another disk if the target cannot boot.
+If the system fails to start, power off all connected equipment before
+changing cards; use the independent recovery display/boot volume.
+
+After restart:
+  system_profiler SPDisplaysDataType
+  sudo lsof -c WindowServer | grep -i RadeonNI
+  ioreg -l | grep -E 'BackingSurfaces|SurfaceGate|AccelCaps|RadeonNIEngine'
+Check real OpenGL rendering, pixel correctness, desktop stability, and
+power/thermal behavior before recommending the driver broadly.
+
+LICENSE, upstream README, Mesa licenses and AMD firmware license are
+included. Source and build provenance are in the separate Source folder.
+
+Already running the working configuration? Do NOT reinstall simply to
+validate the release. Transfer the assembled folder to that Mac and run:
+  sh ./verify-installed.sh G4
+(or G5). It compares the actual installed executable bytes with the selected
+release profile and displays the relevant current configuration, without
+printing the embedded ROM. A mismatch needs explanation before sharing the
+build as an exact copy of the tested driver.

@@ -1,0 +1,25 @@
+[binaries]
+c = '$RADEONNI_BUILD/toolchain-ppc32/bin/powerpc-apple-darwin9-gcc'
+cpp = '$RADEONNI_BUILD/toolchain-ppc32/bin/powerpc-apple-darwin9-g++'
+objc = '$RADEONNI_BUILD/toolchain-ppc32/bin/powerpc-apple-darwin9-gcc'
+ar = '$RADEONNI_BUILD/build-xtools/bin/ar'
+strip = '$RADEONNI_BUILD/build-xtools/bin/strip'
+ranlib = '$RADEONNI_BUILD/build-xtools/bin/ranlib'
+pkg-config = 'false'
+
+[properties]
+needs_exe_wrapper = true
+rdn_sdk = '$RADEONNI_BUILD/SDK/MacOSX10.5.sdk'
+
+[built-in options]
+c_args = ['-isysroot', '$RADEONNI_BUILD/SDK/MacOSX10.5.sdk', '-mmacosx-version-min=10.5', '-mcpu=7400', '-mlongcall', '-fno-strict-aliasing', '-isystem', '$RADEONNI_BUILD/mesa-g4/compat/src/include', '-g0', '-mno-powerpc64']
+cpp_args = ['-isysroot', '$RADEONNI_BUILD/SDK/MacOSX10.5.sdk', '-mmacosx-version-min=10.5', '-mcpu=7400', '-mlongcall', '-fno-strict-aliasing', '-isystem', '$RADEONNI_BUILD/mesa-g4/compat/src/include', '-g0', '-mno-powerpc64', '-include', '$RADEONNI_BUILD/mesa-g4/compat/src/tiger_compat.h']
+objc_args = ['-isysroot', '$RADEONNI_BUILD/SDK/MacOSX10.5.sdk', '-mmacosx-version-min=10.5', '-mcpu=7400', '-mlongcall', '-fno-strict-aliasing', '-isystem', '$RADEONNI_BUILD/mesa-g4/compat/src/include', '-g0', '-mno-powerpc64']
+c_link_args = ['-isysroot', '$RADEONNI_BUILD/SDK/MacOSX10.5.sdk', '-mmacosx-version-min=10.5', '-L$RADEONNI_BUILD/mesa-g4/static-atomic', '-static-libgcc', '-Wl,-dead_strip', '$RADEONNI_BUILD/mesa-g4/compat/libtigercompat.a']
+cpp_link_args = ['-isysroot', '$RADEONNI_BUILD/SDK/MacOSX10.5.sdk', '-mmacosx-version-min=10.5', '-L$RADEONNI_BUILD/mesa-g4/static-atomic', '-static-libgcc', '-Wl,-dead_strip', '-static-libstdc++', '$RADEONNI_BUILD/mesa-g4/compat/tiger_emutls.o', '$RADEONNI_BUILD/mesa-g4/compat/libtigercompat.a']
+
+[host_machine]
+system = 'darwin'
+cpu_family = 'ppc'
+cpu = 'ppc7400'
+endian = 'big'

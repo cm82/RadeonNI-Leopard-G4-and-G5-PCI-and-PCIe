@@ -1,0 +1,11 @@
+--- source/g5/uninstall.sh
++++ installer/uninstall.sh
+@@ -16,7 +16,7 @@
+ rm -f /Library/LaunchAgents/org.radeonni.activate-qe.plist
+ rm -rf "/Library/Application Support/RadeonNI/ActivateQE.app"
+ 
+-for b in RadeonNIGLDriver.bundle RadeonNIGA.plugin; do
++for b in RadeonNIGLDriver.bundle RadeonNIGLDriver1.bundle RadeonNIGLDriver2.bundle RadeonNIGLDriver3.bundle RadeonNIGA.plugin; do
+     if [ -d "$SLE/$b" ]; then
+         rm -rf "$SLE/$b"
+         echo "Removed $SLE/$b."

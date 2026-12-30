@@ -1,0 +1,15 @@
+name = "Quake III Arena"
+publisher = "id Software / Aspyr (Mac)"
+year = 2000
+engine = "id Tech 3"
+api = ["OpenGL 1.x fixed function"]
+
+[[report]]
+date = "2026-10-06"
+tier = "playable"
+version = "Quake3.app (Mac port, installed on the G5)"
+resolution = "1920x1080"
+mode = "fullscreen"
+fps = 149
+repro = "timedemo 1; demo four"
+notes = "Intro video sometimes does not play."

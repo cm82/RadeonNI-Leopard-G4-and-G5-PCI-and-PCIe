@@ -1,0 +1,19 @@
+name = "Unreal Tournament 2004"
+publisher = "Epic Games"
+year = 2004
+engine = "Unreal Engine 2"
+api = ["OpenGL 1.x", "client-side vertex arrays", "GL_APPLE_vertex_array_range (AppleVA=1)"]
+
+[[report]]
+date = "2026-10-11"
+tier = "perfect"
+version = "Unreal Tournament 2004.app, 3236.1 (from the bundle's Info.plist)"
+machine = "Power Mac G5 Late 2005 (PowerMac11,2), Tiger 10.4.11"
+resolution = "1920x1080"
+mode = "fullscreen"
+fps = 40
+settings = "OpenGLDrv, AppleVA=1, UseVBO=False"
+repro = "Unreal Tournament 2004 \"DM-Antalus?spectatoronly=1?numbots=12?quickstart=1?attractcam=1\" -benchmark -seconds=77 -nosound"
+switches = ["glthread off"]
+issues = []
+notes = "glthread gave no measurable gain in the benchmark (41.5 and 55.7 fps on in two runs with different camera paths, 40.4 and 40.5 off) and made the game's client-array draws pile up about 730 MB of 1 MB upload buffers, which ran the allocator dry (5,402 failed allocations in three minutes, and the earlier crash)"
