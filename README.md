@@ -8,7 +8,7 @@ Keep in mind:
 - Safe mode AND removing the GPU stops the Kext from loading if there are Kernel Panics.
 - Same White menu bugs carried over from Tiger Radeon NI driver.
 - If you use this over a PCI to PCIe adapter on any G4 or AGP G5 Power Mac, the UniNorth or CPC925 chipsets are sharing PCI bus bandwidth with other devices like USB, Firewire, etc; so you won't get the same performance as a Beige G3 with a dedicated PCI video bus slot.
-- PowerPC Macs don't like having a PowerPC Mac ROM GPU + PC vBIOS GPU in at the same time especially when they're fully compatible.. it will just leave the HD 7570 hanging on a grey screen after logging in, the rest of the machine running. You kind of have to pick between the PowerPC GPU or 7570, but not both.
+- From my observations, PowerPC Macs don’t like having a PowerPC Mac ROM GPU + PC vBIOS GPU in at the same time. it will just leave the HD 7570 hanging on a grey screen after logging in, the rest of the machine running. You kind of have to pick between the PowerPC GPU or 7570, but not both. Perhaps this is also a reflection of the hardware configuration, and not necessarily all PowerPC Macs with such an arrangement.
 
 - Installer is open to loading on Tiger but untested. Also open to loading on PowerPC Mountain Lion as well. Compiled fully for ppc32 and ppc64.
 
